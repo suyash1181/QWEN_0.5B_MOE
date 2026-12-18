@@ -1,44 +1,27 @@
-# Qwen 0.5B precision runner
+# Qwen 0.5B Windows launcher
 
-Offline Windows x64 launcher for Qwen2.5-0.5B-Instruct, using llama.cpp.
+This is a Windows x64 CPU launcher for **Qwen2.5-0.5B-Instruct**. The repository name contains “MOE,” but this checkpoint is the regular dense 0.5B model, not a mixture-of-experts model.
 
-## Run
+## Start
 
-Keep `start.bat` beside the `Qwen_Models` folder. Double-click `start.bat`, then choose a number:
+1. Download the latest repository ZIP and extract the whole folder.
+2. Double-click `start.bat`.
+3. Choose a precision from 1 to 6.
 
-1. 1-bit mixed (experimental)
-2. 2-bit
-3. 4-bit (recommended)
-4. 8-bit
-5. 16-bit
-6. 32-bit
+The first run downloads the selected model and the llama.cpp CPU runtime. Downloads are verified by size and SHA-256 before they are used. Leave the command window open until the browser chat page opens. The model and runtime stay beside the launcher, so later starts do not need to download them again.
 
-The server opens a local chat page. Close the matching llama-server window to stop it.
+| Choice | Weights | Notes |
+| --- | --- | --- |
+| 1 | IQ1_M, about 303 MiB | Experimental, lowest quality |
+| 2 | Q2_K, about 323 MiB | Strong quality loss |
+| 3 | Q4_K_M, about 379 MiB | Recommended balance |
+| 4 | Q8_0, about 506 MiB | The option that previously failed because its file was absent |
+| 5 | FP16, about 948 MiB | Larger download and RAM use |
+| 6 | FP32, about 1.85 GiB | Downloads FP16, then converts locally; needs about 2 GB extra disk space |
 
-The launcher has no fixed output-token limit. It uses a 32,768-token context with context shifting. Long chats can still lose older context as the window fills.
+The 32-bit option means 32-bit floating-point model weights. There is no 64-bit weight option. The runtime itself is for 64-bit Windows.
 
-## Model files
+Generation has no fixed output-token count (`-n -1`), but it is not infinite: the model has a 32,768-token context. Context shifting makes longer chats possible by dropping older context when the window fills.
 
-Model weights and the llama.cpp Windows runtime are not committed here. Download them from their sources and place the files named below in `Qwen_Models`. Each GGUF also contains tokenizer and model metadata.
+The launcher downloads public model files from [Hugging Face](https://huggingface.co/) and the CPU runtime from [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases). The repo ZIP contains the small launcher files; it does not contain multi-hundred-megabyte weights.
 
-| Precision | Expected file |
-| --- | --- |
-| 1-bit mixed | `Qwen2.5-0.5B-Instruct-mixed-Q1.gguf` |
-| 2-bit | `Qwen2.5-0.5B-Instruct-Q2_K.gguf` |
-| 4-bit | `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` |
-| 8-bit | `Qwen2.5-0.5B-Instruct-Q8_0.gguf` |
-| 16-bit | `Qwen2.5-0.5B-Instruct-F16.gguf` |
-| 32-bit | generated from the 16-bit file on first run |
-
-The 1-bit mixed file stores six feed-forward tensors as Q1_0 and leaves other weights at higher precision. It is experimental and may produce garbled text. The pure Q1_0 experiment is not included in the launcher.
-
-For 32-bit, the launcher writes the converted model to `%LOCALAPPDATA%\QwenPrecision`. This requires about 2 GB free on the PC. FP32 conversion from FP16 does not restore precision lost in FP16.
-
-## Runtime
-
-Place the Windows x64 llama.cpp files in `Qwen_Models\runtime`, including `llama-server.exe`, its required DLLs, and `llama-quantize.exe` plus its required DLL for 32-bit conversion.
-
-Source model: [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)  
-Runtime: [llama.cpp](https://github.com/ggml-org/llama.cpp)
-
-This repository contains launcher code and documentation. It does not contain model weights or runtime binaries.

@@ -1,0 +1,4 @@
+# Model weights and runtime binaries are distributed separately
+*.gguf
+*.dll
+*.exe

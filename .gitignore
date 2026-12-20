@@ -2,3 +2,6 @@
 *.gguf
 *.dll
 *.exe
+*.zip
+*.download
+openvino-cache/
